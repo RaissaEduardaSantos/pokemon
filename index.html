@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokédex SENAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="font-sans bg-purple-100 flex flex-col items-center p-8">
+  <h1 class="text-4xl font-bold text-slate-800 mb-6">Pokédex SENAI</h1>
+  <div class="flex flex-col items-center">
+    <input type="text" id="pokemon-input" placeholder="Digite o nome do seu pokemon"
+      class="p-2 border border-slate-300 rounded-md shadow-sm">
+    <button onclick="buscarPokemon()"
+      class="mt-3 px-4 py-2 bg-purple-600 text-white font-semibold rounded-md shadow-sm hover:bg-purple-700 transition-colors">Pesquisar</button>
+  </div>
+
+  <div id="pokemon-result" class="mt-6 w-full flex justify-center"></div>
+
+
+  <script>
+    async function buscarPokemon() {
+      const nomePokemon = document.getElementById('pokemon-input').value.toLowerCase();
+      const resultadoDiv = document.getElementById('pokemon-result');
+      resultadoDiv.innerHTML = `<p class="text-slate-500">Carregando...</p>`;
+
+      const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${nomePokemon}`);
+      const dados = await response.json();
+
+      const nome = dados.name;
+      const imageUrl = dados.sprites.other['official-artwork'].front_default;
+      const peso = dados.weight / 10;
+      const altura = dados.height / 10;
+
+      const hp = dados.stats[0].base_stat;
+      const attack = dados.stats[1].base_stat;
+      const defense = dados.stats[2].base_stat;
+      const especialAttack = dados.stats[3].base_stat;
+      const especialDefense = dados.stats[4].base_stat;
+      const speed = dados.stats[5].base_stat;
+
+      const habilidades = dados.abilities.map(h => h.ability.name).join(', ');
+
+      resultadoDiv.innerHTML = `
+      <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center">
+        <h2 class="text-2xl font-bold text-slate-900 mb-4 capitalize">${nome}</h2>
+        
+        <div class="flex flex-col md:flex-row gap-8 items-center">
+          <!-- Coluna Imagem -->
+          <div class="flex flex-col items-center">
+            <img src="${imageUrl}" class="w-60 h-60" alt="${nome}">
+            <div class="grid grid-cols-2 gap-4 mt-4 text-center w-full">
+              <div class="p-3 bg-purple-100 rounded-lg shadow-sm">
+                <h3 class="text-sm text-slate-500">Altura</h3>
+                <p class="text-lg font-semibold text-slate-800">${altura} m</p>
+              </div>
+              <div class="p-3 bg-purple-100 rounded-lg shadow-sm">
+                <h3 class="text-sm text-slate-500">Peso</h3>
+                <p class="text-lg font-semibold text-slate-800">${peso} kg</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Infos -->
+          <div class="flex-1 w-full">
+            <div class="mb-6">
+              <h3 class="text-lg text-slate-700 font-semibold mb-2">Habilidades</h3>
+              <p class="text-slate-600 font-medium bg-purple-100 text-purple-700 px-3 py-2 rounded-lg">
+                ${habilidades}
+              </p>
+            </div>
+
+            <div>
+              <h3 class="text-lg text-slate-700 font-semibold mb-3">Estatísticas</h3>
+              <ul class="divide-y divide-white rounded-md overflow-hidden">
+                <li class="flex justify-between bg-purple-100 p-3 rounded-md w-full">
+                  <span>HP</span> <span class="font-semibold">${hp}</span>
+                </li>
+                <li class="flex justify-between bg-purple-100 p-3 rounded-md w-full">
+                  <span>Ataque</span> <span class="font-semibold">${attack}</span>
+                </li>
+                <li class="flex justify-between bg-purple-100 p-3 rounded-md w-full">
+                  <span>Defesa</span> <span class="font-semibold">${defense}</span>
+                </li>
+                <li class="flex justify-between bg-purple-100 p-3 rounded-md w-full">
+                  <span>Ataque Especial</span> <span class="font-semibold">${especialAttack}</span>
+                </li>
+                <li class="flex justify-between bg-purple-100 p-3 rounded-md w-full">
+                  <span>Defesa Especial</span> <span class="font-semibold">${especialDefense}</span>
+                </li>
+                <li class="flex justify-between bg-purple-100 p-3 rounded-md w-full">
+                  <span>Velocidade</span> <span class="font-semibold">${speed}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
